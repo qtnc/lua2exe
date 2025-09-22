@@ -1,10 +1,9 @@
-.svn/
 obj/
-*.o
+objd/
 *.exe
 *.dll
-*.tmp
-*.log
-*.zip
-*.lvm
-*.lc
+*.so
+*.o
+*.a
+test*
+out*.txt
