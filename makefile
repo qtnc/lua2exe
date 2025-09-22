@@ -1,54 +1,39 @@
-ifeq ($(OS),Windows_NT)
-EXT_DLL=.dll
-EXT_EXE=.exe
-else
-EXT_DLL=.so
-EXT_EXE=
-endif
-
-ifeq ($(mode),release)
-NAME_SUFFIX=
-DEFINES += RELEASE
-COPTFLAGS=-s -O3
-else
-NAME_SUFFIX=d
-DEFINES += DEBUG
-COPTFLAGS=-g
-endif
-
-OBJDIR=obj$(NAME_SUFFIX)/
 CC=gcc
 LUA=lua
-CFLAGS=$(addprefix -D,$(DEFINES)) $(COPTFLAGS)
-LDFLAGS=-llz4 -llua
+CFLAGS=-O3 -s
+LIBFLAG=-shared
+LUA_INCDIR=.
+LUA_LIBDIR=.
+LZ4_INCDIR=.
+LZ4_LIBDIR=.
 
-LBASE_EXE=lbase$(NAME_SUFFIX)$(EXT_EXE)
+LBASE_EXE=lbase.exe
 LBASE_SRCS=lbase.c
-LBASE_OBJS=$(addprefix $(OBJDIR),$(LBASE_SRCS:.c=.o))
 
-MINILZ4_DLL=minilz4$(NAME_SUFFIX)$(EXT_DLL)
+MINILZ4_DLL=minilz4.dll
 MINILZ4_SRCS=minilz4.c
-MINILZ4_OBJS=$(addprefix $(OBJDIR),$(MINILZ4_SRCS:.c=.o))
 
 L2E_SRCS=lua2exe.lua
-L2E_EXE=lua2exe$(NAME_SUFFIX)$(EXT_EXE)
+L2E_EXE=lua2exe.exe
 
 all: $(LBASE_EXE) $(MINILZ4_DLL) $(L2E_EXE)
-.PHONY: clean all
+
+.PHONY: clean all install
 
 clean:
-	rm -r $(OBJDIR)
 	rm $(L2E_EXE) $(LBASE_EXE) $(MINILZ4_DLL)
 
 $(L2E_EXE): $(L2E_SRCS) $(LBASE_EXE)
 	$(LUA) $< -b $(LBASE_EXE) -o $@ $<
 
-$(LBASE_EXE): $(LBASE_OBJS)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+$(LBASE_EXE): $(LBASE_SRCS)
+	$(CC) $(CFLAGS) -o $@ $^ -I$(LUA_INCDIR) -L$(LUA_LIBDIR) -I$(LZ4_INCDIR) -L$(LZ4_LIBDIR) -llua -llz4
 
-$(MINILZ4_DLL): $(MINILZ4_OBJS)
-	$(CC) $(CFLAGS) -shared -o $@ $^ $(LDFLAGS)
+$(MINILZ4_DLL): $(MINILZ4_SRCS)
+	$(CC) $(CFLAGS) $(LIBFLAG) -o $@ $^ -I$(LUA_INCDIR) -L$(LUA_LIBDIR) -I$(LZ4_INCDIR) -L$(LZ4_LIBDIR) -llua -llz4
 
-$(OBJDIR)%.o: %.c $(wildcard %.h)
-	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c -o $@ $<
+install:
+	cp $(MINILZ4_DLL) $(INST_BINDIR)/$(MINILZ4_DLL)
+	cp $(LBASE_EXE) $(INST_BINDIR)/$(LBASE_EXE)
+	cp $(L2E_EXE) $(INST_BINDIR)/$(L2E_EXE)
+	@echo lua2exe installed in $(INST_BINDIR)

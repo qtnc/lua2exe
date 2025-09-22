@@ -1,2 +1,2 @@
 @echo off
-mingw32-make
+luarocks make LZ4_INCDIR=%CPATH% LZ4_LIBDIR=%LIBRARY_PATH%
